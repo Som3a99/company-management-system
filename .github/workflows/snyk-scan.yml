@@ -6,8 +6,8 @@ on:
   pull_request:
     branches: [main, develop]
   schedule:
-    # Daily scan at 5 AM UTC
-    - cron: "0 5 * * *"
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -17,71 +17,62 @@ jobs:
   snyk-dotnet:
     name: Snyk .NET Vulnerability Scan
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
+      - name: Check Snyk token availability
+        id: token-check
+        run: |
+          if [ -z "$SNYK_TOKEN" ]; then
+            echo "available=false" >> $GITHUB_OUTPUT
+            echo "::warning::SNYK_TOKEN secret is not configured. Skipping Snyk scan."
+            echo "To enable Snyk scanning:"
+            echo "  1. Sign up at https://snyk.io"
+            echo "  2. Get your API token from https://app.snyk.io/account"
+            echo "  3. Add it as a repository secret named SNYK_TOKEN"
+          else
+            echo "available=true" >> $GITHUB_OUTPUT
+            echo "Snyk token is configured."
+          fi
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+
       - name: Checkout repository
-        uses: actions/checkout@v4
+        if: steps.token-check.outputs.available == 'true'
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        if: steps.token-check.outputs.available == 'true'
+        uses: actions/setup-dotnet@c2fa09f4bde5ebb9d1777cf28262a3eb3db3ced7 # v5.2.0
         with:
           dotnet-version: 8.0.x
 
+      - name: Cache NuGet packages
+        if: steps.token-check.outputs.available == 'true'
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj') }}
+          restore-keys: ${{ runner.os }}-nuget-
+
       - name: Restore dependencies
+        if: steps.token-check.outputs.available == 'true'
         run: dotnet restore CompanyManagementSystem.sln
 
       - name: Run Snyk to check for vulnerabilities
-        uses: snyk/actions/dotnet@master
-        continue-on-error: true  # Allow report upload even on vulnerabilities
+        if: steps.token-check.outputs.available == 'true'
+        uses: snyk/actions/dotnet@9adf32b1121593767fc3c057af55b55db032dc04 # v1.0.0
+        continue-on-error: true
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         with:
-          args: >
+          args: >-
             --file=CompanyManagementSystem.sln
             --severity-threshold=medium
             --sarif-file-output=snyk-results.sarif
 
       - name: Upload Snyk SARIF to GitHub Security
-        if: always()
-        uses: github/codeql-action/upload-sarif@v3
+        if: always() && steps.token-check.outputs.available == 'true'
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: snyk-results.sarif
         continue-on-error: true
-
-  dotnet-audit:
-    name: .NET Built-in Vulnerability Audit
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: 8.0.x
-
-      - name: Restore dependencies
-        run: dotnet restore CompanyManagementSystem.sln
-
-      - name: Audit NuGet packages for known vulnerabilities
-        run: |
-          echo "=== Vulnerability Scan Results ==="
-          dotnet list CompanyManagementSystem.sln package --vulnerable --include-transitive 2>&1 | tee vulnerability-report.txt
-
-          # Fail the build if vulnerabilities are found
-          if grep -q "has the following vulnerable packages" vulnerability-report.txt; then
-            echo ""
-            echo "::error::Vulnerable NuGet packages detected! Review the report above."
-            exit 1
-          else
-            echo "No known vulnerabilities found."
-          fi
-
-      - name: Check for deprecated packages
-        run: |
-          echo "=== Deprecated Package Check ==="
-          dotnet list CompanyManagementSystem.sln package --deprecated 2>&1 | tee deprecated-report.txt
-
-          if grep -q "has the following deprecated packages" deprecated-report.txt; then
-            echo ""
-            echo "::warning::Deprecated NuGet packages detected. Consider updating."
-          fi

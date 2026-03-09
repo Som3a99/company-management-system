@@ -1,0 +1,5 @@
+{
+  "github-actions.workflows.repository-secrets": [
+    "SNYK_TOKEN"
+  ]
+}
