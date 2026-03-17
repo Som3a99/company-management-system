@@ -35,8 +35,11 @@ jobs:
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
 >>>>>>> 3712a2e (ci: update workflows to remove private repository condition for security scans)
+=======
+>>>>>>> 41d52d6 (ci: update CodeQL and Gitleaks workflows to improve handling of private repositories and artifact uploads)
           # GITLEAKS_CONFIG points to your custom rules file at repo root.
           GITLEAKS_CONFIG: .gitleaks.toml
 <<<<<<< HEAD
@@ -72,6 +75,7 @@ jobs:
           # the `with.args` parameter (which is ignored by this action version).
           GITLEAKS_REPORT_FORMAT: sarif
           GITLEAKS_REPORT_PATH: results.sarif
+<<<<<<< HEAD
 <<<<<<< HEAD
 =======
           # GITLEAKS_CONFIG points to your custom rules file at repo root.
@@ -111,18 +115,40 @@ jobs:
           if-no-files-found: ignore
 >>>>>>> a7cca78 (ci: update CodeQL and Gitleaks workflows to improve handling of private repositories and artifact uploads)
 =======
+=======
+=======
+          # GITLEAKS_CONFIG points to your custom rules file at repo root.
+>>>>>>> a7cca78 (ci: update CodeQL and Gitleaks workflows to improve handling of private repositories and artifact uploads)
+>>>>>>> 41d52d6 (ci: update CodeQL and Gitleaks workflows to improve handling of private repositories and artifact uploads)
           GITLEAKS_CONFIG: .gitleaks.toml
-        # Note: `with.args` has been removed — gitleaks-action v2 does not
-        # expose an `args` input; using it silently had no effect, which is
-        # why results.sarif was never created and the upload step failed.
+          # FIX: gitleaks-action v2 auto-generates a SARIF file internally and
+          # handles its own artifact upload when GITLEAKS_ENABLE_UPLOAD_ARTIFACT=true
+          # (the default). The `with.args` parameter does not exist in this action
+          # and was silently ignored — that is why results.sarif was never written
+          # to disk, causing the upload step to fail with "file not found".
+          # Uploading SARIF to the code-scanning API also requires GitHub Advanced
+          # Security (GHAS), which is not available on private free-plan repos.
+          # We therefore disable the built-in artifact upload and instead capture
+          # the report ourselves below using actions/upload-artifact (no GHAS needed).
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: false
 
-      - name: Upload Gitleaks SARIF report
-        if: always()
-        uses: github/codeql-action/upload-sarif@0d579ffd059c29b07949a3cce3983f0780820c98 # v4.32.6
-        # Fix: was using unpinned `@v4` tag — now pinned to the same commit
-        # SHA used by the rest of the workflow for supply-chain consistency.
+      - name: Upload Gitleaks report as workflow artifact
+        # Run even when gitleaks finds secrets (exit code 1) so the report is
+        # always available for review — but skip when the step was cancelled.
+        if: always() && steps.gitleaks.outcome != 'cancelled'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
+<<<<<<< HEAD
           sarif_file: results.sarif
         continue-on-error: true
 >>>>>>> e20a634 (ci: update workflows to remove private repository condition for security scans)
+<<<<<<< HEAD
 >>>>>>> 3712a2e (ci: update workflows to remove private repository condition for security scans)
+=======
+=======
+          name: gitleaks-report
+          # gitleaks-action v2 writes the SARIF to this fixed path
+          path: results.sarif
+          if-no-files-found: ignore
+>>>>>>> a7cca78 (ci: update CodeQL and Gitleaks workflows to improve handling of private repositories and artifact uploads)
+>>>>>>> 41d52d6 (ci: update CodeQL and Gitleaks workflows to improve handling of private repositories and artifact uploads)

@@ -83,10 +83,15 @@ jobs:
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
 >>>>>>> a7cca78 (ci: update CodeQL and Gitleaks workflows to improve handling of private repositories and artifact uploads)
 =======
 >>>>>>> 3712a2e (ci: update workflows to remove private repository condition for security scans)
+=======
+=======
+>>>>>>> a7cca78 (ci: update CodeQL and Gitleaks workflows to improve handling of private repositories and artifact uploads)
+>>>>>>> 41d52d6 (ci: update CodeQL and Gitleaks workflows to improve handling of private repositories and artifact uploads)
           # FIX: Disable SARIF upload to GitHub's code-scanning API.
           # This repo is private without GitHub Advanced Security, so the upload
           # endpoint returns "Code scanning is not enabled" and fails the job.
@@ -96,8 +101,11 @@ jobs:
           # Settings → Code security → Code scanning (requires GHAS).
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
 >>>>>>> 3712a2e (ci: update workflows to remove private repository condition for security scans)
+=======
+>>>>>>> 41d52d6 (ci: update CodeQL and Gitleaks workflows to improve handling of private repositories and artifact uploads)
           upload: false
 =======
           # upload: false is NOT set — we attempt upload normally.
@@ -106,8 +114,14 @@ jobs:
         continue-on-error: false
 >>>>>>> e20a634 (ci: update workflows to remove private repository condition for security scans)
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
           upload: false
 >>>>>>> a7cca78 (ci: update CodeQL and Gitleaks workflows to improve handling of private repositories and artifact uploads)
 =======
 >>>>>>> 3712a2e (ci: update workflows to remove private repository condition for security scans)
+=======
+=======
+          upload: false
+>>>>>>> a7cca78 (ci: update CodeQL and Gitleaks workflows to improve handling of private repositories and artifact uploads)
+>>>>>>> 41d52d6 (ci: update CodeQL and Gitleaks workflows to improve handling of private repositories and artifact uploads)
