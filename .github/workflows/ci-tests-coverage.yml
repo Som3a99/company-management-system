@@ -50,17 +50,27 @@ jobs:
             /p:ExcludeByFile="**/Migrations/*.cs%3b**/Areas/Identity/**/*.cs%3b**/*.g.cs%3b**/*.designer.cs"
       - name: Install ReportGenerator for HTML coverage
         if: always()
+<<<<<<< HEAD
         run: |
           dotnet tool install -g dotnet-reportgenerator-globaltool || dotnet tool update -g dotnet-reportgenerator-globaltool
           echo "$HOME/.dotnet/tools" >> $GITHUB_PATH
+=======
+        run: dotnet tool install -g dotnet-reportgenerator-globaltool || dotnet tool update -g dotnet-reportgenerator-globaltool
+>>>>>>> 800dd81 (Add k6 load testing suite and documentation)
 
       - name: Generate HTML coverage report
         if: always()
         run: |
           reportgenerator \
+<<<<<<< HEAD
             -reports:"TestResults/**/coverage.cobertura.xml" \
             -targetdir:"TestResults/coverage-html" \
             -reporttypes:"Html;HtmlSummary"
+=======
+            -reports:TestResults/**/coverage.cobertura.xml \
+            -targetdir:TestResults/coverage-html \
+            -reporttypes:Html;HtmlSummary
+>>>>>>> 800dd81 (Add k6 load testing suite and documentation)
 
 
       - name: Upload test results and coverage
