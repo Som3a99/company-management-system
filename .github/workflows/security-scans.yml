@@ -13,12 +13,16 @@ permissions:
 
 jobs:
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 319cdfb (ci: remove dependency review job to enhance compatibility with private repositories)
   # NOTE: actions/dependency-review-action has been intentionally removed.
   # It hard-requires GitHub Advanced Security (GHAS) on private repositories —
   # the Dependency Graph being enabled is necessary but not sufficient.
   # GHAS is only available on GitHub Enterprise plans.
   # Equivalent coverage is provided by dotnet-vulnerability-scan below,
   # which uses `dotnet list --vulnerable` and needs no special GitHub features.
+<<<<<<< HEAD
 =======
   dependency-review:
     name: Dependency Review
@@ -41,6 +45,8 @@ jobs:
         with:
           fail-on-severity: moderate
 >>>>>>> aef5768 (ci: update security workflows to check for private repository status)
+=======
+>>>>>>> 319cdfb (ci: remove dependency review job to enhance compatibility with private repositories)
 
   dotnet-vulnerability-scan:
     name: .NET Vulnerability Audit
