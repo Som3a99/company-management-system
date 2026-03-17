@@ -51,17 +51,24 @@ jobs:
       - name: Install ReportGenerator for HTML coverage
         if: always()
 <<<<<<< HEAD
+<<<<<<< HEAD
         run: |
           dotnet tool install -g dotnet-reportgenerator-globaltool || dotnet tool update -g dotnet-reportgenerator-globaltool
           echo "$HOME/.dotnet/tools" >> $GITHUB_PATH
 =======
         run: dotnet tool install -g dotnet-reportgenerator-globaltool || dotnet tool update -g dotnet-reportgenerator-globaltool
 >>>>>>> 800dd81 (Add k6 load testing suite and documentation)
+=======
+        run: |
+          dotnet tool install -g dotnet-reportgenerator-globaltool || dotnet tool update -g dotnet-reportgenerator-globaltool
+          echo "$HOME/.dotnet/tools" >> $GITHUB_PATH
+>>>>>>> 348a276 (ci: format ReportGenerator installation and update commands for clarity)
 
       - name: Generate HTML coverage report
         if: always()
         run: |
           reportgenerator \
+<<<<<<< HEAD
 <<<<<<< HEAD
             -reports:"TestResults/**/coverage.cobertura.xml" \
             -targetdir:"TestResults/coverage-html" \
@@ -71,6 +78,11 @@ jobs:
             -targetdir:TestResults/coverage-html \
             -reporttypes:Html;HtmlSummary
 >>>>>>> 800dd81 (Add k6 load testing suite and documentation)
+=======
+            -reports:"TestResults/**/coverage.cobertura.xml" \
+            -targetdir:"TestResults/coverage-html" \
+            -reporttypes:"Html;HtmlSummary"
+>>>>>>> 348a276 (ci: format ReportGenerator installation and update commands for clarity)
 
 
       - name: Upload test results and coverage
