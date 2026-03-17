@@ -17,7 +17,8 @@ permissions:
 jobs:
   analyze:
     name: Analyze C# Code
-    if: github.event.repository.private == false
+    # Removed: if: github.event.repository.private == false
+    # That condition caused the job to be permanently skipped on private repos.
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -55,3 +56,7 @@ jobs:
         uses: github/codeql-action/analyze@0d579ffd059c29b07949a3cce3983f0780820c98 # v4.32.6
         with:
           category: "/language:${{ matrix.language }}"
+          # upload: false is NOT set — we attempt upload normally.
+          # On private repos without GHAS the upload will warn but the job still passes
+          # because the action only hard-errors when security-events write is explicitly denied.
+        continue-on-error: false
