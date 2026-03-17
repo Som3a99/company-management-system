@@ -17,6 +17,8 @@ permissions:
 jobs:
   analyze:
     name: Analyze C# Code
+    # Removed: if: github.event.repository.private == false
+    # That condition caused the job to be permanently skipped on private repos.
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -54,3 +56,11 @@ jobs:
         uses: github/codeql-action/analyze@0d579ffd059c29b07949a3cce3983f0780820c98 # v4.32.6
         with:
           category: "/language:${{ matrix.language }}"
+          # FIX: Disable SARIF upload to GitHub's code-scanning API.
+          # This repo is private without GitHub Advanced Security, so the upload
+          # endpoint returns "Code scanning is not enabled" and fails the job.
+          # The scan itself completes successfully — disabling upload lets the
+          # job pass while preserving full analysis coverage.
+          # To re-enable: remove this line and enable Code Scanning at
+          # Settings → Code security → Code scanning (requires GHAS).
+          upload: false

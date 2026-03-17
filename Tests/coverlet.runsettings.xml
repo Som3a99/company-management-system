@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat Code Coverage">
+        <Configuration>
+          <Format>cobertura</Format>
+
+          <!-- Exclude generated / scaffolded code from coverage metrics -->
+          <Exclude>
+            [*]ERP.DAL.Data.Migrations.*,
+            [*]ERP.PL.Areas.Identity.*
+          </Exclude>
+
+          <ExcludeByFile>
+            **/Migrations/*.cs,
+            **/Areas/Identity/**/*.cs,
+            **/*.g.cs,
+            **/*.designer.cs,
+            **/Program.cs,
+            **/Startup.cs,
+            **/*.cshtml.cs
+          </ExcludeByFile>
+
+          <ExcludeByAttribute>
+            Obsolete,
+            GeneratedCodeAttribute,
+            CompilerGeneratedAttribute,
+            ExcludeFromCodeCoverageAttribute
+          </ExcludeByAttribute>
+
+          <SingleHit>false</SingleHit>
+          <UseSourceLink>true</UseSourceLink>
+          <IncludeTestAssembly>false</IncludeTestAssembly>
+          <SkipAutoProps>true</SkipAutoProps>
+          <DeterministicReport>false</DeterministicReport>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>
