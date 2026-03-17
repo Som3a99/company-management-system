@@ -43,8 +43,20 @@ jobs:
 =======
   dependency-review:
     name: Dependency Review
+<<<<<<< HEAD
     if: github.event_name == 'pull_request' && github.event.repository.private == false
 >>>>>>> 09e91ff (ci: update security workflows to check for private repository status)
+=======
+    # Fix: Removed `github.event.repository.private == false` — that condition
+    # permanently skips this job on private repos.
+    #
+    # Dependency Review requires the Dependency Graph to be enabled in your
+    # repository settings (Settings → Code security → Dependency graph).
+    # It does NOT require GitHub Advanced Security on private repos —
+    # the Dependency Graph feature is available on all GitHub plans.
+    # Enable it at: https://github.com/Som3a99/company-management-system/settings/security_analysis
+    if: github.event_name == 'pull_request'
+>>>>>>> 3712a2e (ci: update workflows to remove private repository condition for security scans)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
