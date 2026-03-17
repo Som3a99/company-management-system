@@ -50,15 +50,17 @@ jobs:
             /p:ExcludeByFile="**/Migrations/*.cs%3b**/Areas/Identity/**/*.cs%3b**/*.g.cs%3b**/*.designer.cs"
       - name: Install ReportGenerator for HTML coverage
         if: always()
-        run: dotnet tool install -g dotnet-reportgenerator-globaltool || dotnet tool update -g dotnet-reportgenerator-globaltool
+        run: |
+          dotnet tool install -g dotnet-reportgenerator-globaltool || dotnet tool update -g dotnet-reportgenerator-globaltool
+          echo "$HOME/.dotnet/tools" >> $GITHUB_PATH
 
       - name: Generate HTML coverage report
         if: always()
         run: |
           reportgenerator \
-            -reports:TestResults/**/coverage.cobertura.xml \
-            -targetdir:TestResults/coverage-html \
-            -reporttypes:Html;HtmlSummary
+            -reports:"TestResults/**/coverage.cobertura.xml" \
+            -targetdir:"TestResults/coverage-html" \
+            -reporttypes:"Html;HtmlSummary"
 
 
       - name: Upload test results and coverage
