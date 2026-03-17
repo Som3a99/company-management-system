@@ -37,6 +37,7 @@ jobs:
           # GITLEAKS_CONFIG points to your custom rules file at repo root.
           GITLEAKS_CONFIG: .gitleaks.toml
 <<<<<<< HEAD
+<<<<<<< HEAD
           # FIX: gitleaks-action v2 auto-generates a SARIF file internally and
           # handles its own artifact upload when GITLEAKS_ENABLE_UPLOAD_ARTIFACT=true
           # (the default). The `with.args` parameter does not exist in this action
@@ -72,6 +73,8 @@ jobs:
           # GITLEAKS_CONFIG points to your custom rules file at repo root.
 >>>>>>> a7cca78 (ci: update CodeQL and Gitleaks workflows to improve handling of private repositories and artifact uploads)
           GITLEAKS_CONFIG: .gitleaks.toml
+=======
+>>>>>>> 09e91ff (ci: update security workflows to check for private repository status)
           # FIX: gitleaks-action v2 auto-generates a SARIF file internally and
           # handles its own artifact upload when GITLEAKS_ENABLE_UPLOAD_ARTIFACT=true
           # (the default). The `with.args` parameter does not exist in this action
@@ -82,6 +85,10 @@ jobs:
           # We therefore disable the built-in artifact upload and instead capture
           # the report ourselves below using actions/upload-artifact (no GHAS needed).
           GITLEAKS_ENABLE_UPLOAD_ARTIFACT: false
+=======
+        with:
+          args: detect --source=. --report-format sarif --report-path results.sarif
+>>>>>>> aef5768 (ci: update security workflows to check for private repository status)
 
       - name: Upload Gitleaks report as workflow artifact
         # Run even when gitleaks finds secrets (exit code 1) so the report is

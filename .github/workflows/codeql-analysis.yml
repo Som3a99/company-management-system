@@ -19,15 +19,21 @@ jobs:
     name: Analyze C# Code
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 09e91ff (ci: update security workflows to check for private repository status)
     # Removed: if: github.event.repository.private == false
     # That condition caused the job to be permanently skipped on private repos.
 =======
     if: github.event.repository.private == false
 >>>>>>> aef5768 (ci: update security workflows to check for private repository status)
+<<<<<<< HEAD
 =======
     # Removed: if: github.event.repository.private == false
     # That condition caused the job to be permanently skipped on private repos.
 >>>>>>> e20a634 (ci: update workflows to remove private repository condition for security scans)
+=======
+>>>>>>> 09e91ff (ci: update security workflows to check for private repository status)
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
