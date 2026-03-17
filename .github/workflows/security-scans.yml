@@ -15,10 +15,15 @@ jobs:
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
 >>>>>>> 319cdfb (ci: remove dependency review job to enhance compatibility with private repositories)
 =======
 >>>>>>> 09e91ff (ci: update security workflows to check for private repository status)
+=======
+=======
+>>>>>>> 319cdfb (ci: remove dependency review job to enhance compatibility with private repositories)
+>>>>>>> 82c510d (ci: remove dependency review job to enhance compatibility with private repositories)
   # NOTE: actions/dependency-review-action has been intentionally removed.
   # It hard-requires GitHub Advanced Security (GHAS) on private repositories —
   # the Dependency Graph being enabled is necessary but not sufficient.
@@ -27,6 +32,9 @@ jobs:
   # which uses `dotnet list --vulnerable` and needs no special GitHub features.
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 82c510d (ci: remove dependency review job to enhance compatibility with private repositories)
 =======
   dependency-review:
     name: Dependency Review
@@ -68,10 +76,15 @@ jobs:
           fail-on-severity: moderate
 >>>>>>> aef5768 (ci: update security workflows to check for private repository status)
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
 >>>>>>> 319cdfb (ci: remove dependency review job to enhance compatibility with private repositories)
 =======
 >>>>>>> 09e91ff (ci: update security workflows to check for private repository status)
+=======
+=======
+>>>>>>> 319cdfb (ci: remove dependency review job to enhance compatibility with private repositories)
+>>>>>>> 82c510d (ci: remove dependency review job to enhance compatibility with private repositories)
 
   dotnet-vulnerability-scan:
     name: .NET Vulnerability Audit
