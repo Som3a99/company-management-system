@@ -27,6 +27,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_CONFIG: .gitleaks.toml
+        with:
+          args: detect --source=. --report-format sarif --report-path results.sarif
 
       - name: Upload Gitleaks SARIF report
         if: always()

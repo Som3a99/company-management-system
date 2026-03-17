@@ -17,6 +17,7 @@ permissions:
 jobs:
   analyze:
     name: Analyze C# Code
+    if: github.event.repository.private == false
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
