@@ -32,6 +32,7 @@ jobs:
         uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+<<<<<<< HEAD
           # GITLEAKS_CONFIG points to your custom rules file at repo root.
           GITLEAKS_CONFIG: .gitleaks.toml
 <<<<<<< HEAD
@@ -60,3 +61,23 @@ jobs:
           # gitleaks-action v2 writes the SARIF to this fixed path
           path: results.sarif
           if-no-files-found: ignore
+=======
+          # Fix: In gitleaks-action v2, report format/path are controlled via
+          # GITLEAKS_REPORT_FORMAT and GITLEAKS_REPORT_PATH env vars, NOT via
+          # the `with.args` parameter (which is ignored by this action version).
+          GITLEAKS_REPORT_FORMAT: sarif
+          GITLEAKS_REPORT_PATH: results.sarif
+          GITLEAKS_CONFIG: .gitleaks.toml
+        # Note: `with.args` has been removed — gitleaks-action v2 does not
+        # expose an `args` input; using it silently had no effect, which is
+        # why results.sarif was never created and the upload step failed.
+
+      - name: Upload Gitleaks SARIF report
+        if: always()
+        uses: github/codeql-action/upload-sarif@0d579ffd059c29b07949a3cce3983f0780820c98 # v4.32.6
+        # Fix: was using unpinned `@v4` tag — now pinned to the same commit
+        # SHA used by the rest of the workflow for supply-chain consistency.
+        with:
+          sarif_file: results.sarif
+        continue-on-error: true
+>>>>>>> e20a634 (ci: update workflows to remove private repository condition for security scans)
