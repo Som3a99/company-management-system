@@ -43,9 +43,23 @@ jobs:
             --configuration Release \
             --no-build \
             --verbosity normal \
+            --settings Tests/coverlet.runsettings.xml \
             --collect:"XPlat Code Coverage" \
             --results-directory TestResults \
-            --logger "trx;LogFileName=test-results.trx"
+            --logger "trx;LogFileName=test-results.trx" \
+            /p:ExcludeByFile="**/Migrations/*.cs%3b**/Areas/Identity/**/*.cs%3b**/*.g.cs%3b**/*.designer.cs"
+      - name: Install ReportGenerator for HTML coverage
+        if: always()
+        run: dotnet tool install -g dotnet-reportgenerator-globaltool || dotnet tool update -g dotnet-reportgenerator-globaltool
+
+      - name: Generate HTML coverage report
+        if: always()
+        run: |
+          reportgenerator \
+            -reports:TestResults/**/coverage.cobertura.xml \
+            -targetdir:TestResults/coverage-html \
+            -reporttypes:Html;HtmlSummary
+
 
       - name: Upload test results and coverage
         if: always()
@@ -53,3 +67,18 @@ jobs:
         with:
           name: test-results-and-coverage
           path: TestResults
+
+      - name: Upload HTML coverage report
+        if: always()
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: coverage-html-report
+          path: TestResults/coverage-html
+
+      - name: Generate test & coverage summary
+        if: always()
+        run: |
+          echo "### Test Results" >> $GITHUB_STEP_SUMMARY
+          echo "- **Framework**: xUnit (FluentAssertions, Moq)" >> $GITHUB_STEP_SUMMARY
+          echo "- **Coverage Tool**: Coverlet" >> $GITHUB_STEP_SUMMARY
+          echo "- **Excluded**: Migrations, Identity scaffolding, generated code" >> $GITHUB_STEP_SUMMARY

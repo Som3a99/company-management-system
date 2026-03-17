@@ -2,6 +2,7 @@
 # Visual Studio / .NET
 # =========================
 .vs/
+.vscode/
 bin/
 obj/
 [Bb]uild/

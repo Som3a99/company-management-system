@@ -6,6 +6,9 @@
 [![EF Core](https://img.shields.io/badge/EF%20Core-8.0-512BD4)](https://learn.microsoft.com/en-us/ef/core/)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-companyflow.runasp.net-brightgreen?logo=microsoftazure)](https://companyflow.runasp.net/)
+[![Tests](https://img.shields.io/badge/tests-400+-brightgreen?logo=xunit)](Tests)
+[![Coverage](https://img.shields.io/badge/coverage-~70%25-yellowgreen)]()
+[![Unit Tests](https://img.shields.io/badge/unit%20tests-389%2B-blue)]()
 
 > **Live Demo:** [https://companyflow.runasp.net](https://companyflow.runasp.net/)
 
