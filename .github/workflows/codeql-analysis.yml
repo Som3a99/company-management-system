@@ -17,8 +17,17 @@ permissions:
 jobs:
   analyze:
     name: Analyze C# Code
+<<<<<<< HEAD
+<<<<<<< HEAD
     # Removed: if: github.event.repository.private == false
     # That condition caused the job to be permanently skipped on private repos.
+=======
+    if: github.event.repository.private == false
+>>>>>>> aef5768 (ci: update security workflows to check for private repository status)
+=======
+    # Removed: if: github.event.repository.private == false
+    # That condition caused the job to be permanently skipped on private repos.
+>>>>>>> e20a634 (ci: update workflows to remove private repository condition for security scans)
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -56,6 +65,10 @@ jobs:
         uses: github/codeql-action/analyze@0d579ffd059c29b07949a3cce3983f0780820c98 # v4.32.6
         with:
           category: "/language:${{ matrix.language }}"
+<<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> a7cca78 (ci: update CodeQL and Gitleaks workflows to improve handling of private repositories and artifact uploads)
           # FIX: Disable SARIF upload to GitHub's code-scanning API.
           # This repo is private without GitHub Advanced Security, so the upload
           # endpoint returns "Code scanning is not enabled" and fails the job.
@@ -63,4 +76,14 @@ jobs:
           # job pass while preserving full analysis coverage.
           # To re-enable: remove this line and enable Code Scanning at
           # Settings → Code security → Code scanning (requires GHAS).
+<<<<<<< HEAD
           upload: false
+=======
+          # upload: false is NOT set — we attempt upload normally.
+          # On private repos without GHAS the upload will warn but the job still passes
+          # because the action only hard-errors when security-events write is explicitly denied.
+        continue-on-error: false
+>>>>>>> e20a634 (ci: update workflows to remove private repository condition for security scans)
+=======
+          upload: false
+>>>>>>> a7cca78 (ci: update CodeQL and Gitleaks workflows to improve handling of private repositories and artifact uploads)
