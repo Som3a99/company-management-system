@@ -52,17 +52,32 @@ jobs:
         if: always()
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 4f764d7 (Add k6 load testing suite and documentation)
+=======
+>>>>>>> cf4208d (ci: format ReportGenerator installation and update commands for clarity)
         run: |
           dotnet tool install -g dotnet-reportgenerator-globaltool || dotnet tool update -g dotnet-reportgenerator-globaltool
           echo "$HOME/.dotnet/tools" >> $GITHUB_PATH
 =======
         run: dotnet tool install -g dotnet-reportgenerator-globaltool || dotnet tool update -g dotnet-reportgenerator-globaltool
 >>>>>>> 800dd81 (Add k6 load testing suite and documentation)
+<<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> cf4208d (ci: format ReportGenerator installation and update commands for clarity)
 =======
         run: |
           dotnet tool install -g dotnet-reportgenerator-globaltool || dotnet tool update -g dotnet-reportgenerator-globaltool
           echo "$HOME/.dotnet/tools" >> $GITHUB_PATH
 >>>>>>> 348a276 (ci: format ReportGenerator installation and update commands for clarity)
+<<<<<<< HEAD
+=======
+>>>>>>> 4f764d7 (Add k6 load testing suite and documentation)
+=======
+>>>>>>> cf4208d (ci: format ReportGenerator installation and update commands for clarity)
 
       - name: Generate HTML coverage report
         if: always()
@@ -70,6 +85,12 @@ jobs:
           reportgenerator \
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 4f764d7 (Add k6 load testing suite and documentation)
+=======
+>>>>>>> cf4208d (ci: format ReportGenerator installation and update commands for clarity)
             -reports:"TestResults/**/coverage.cobertura.xml" \
             -targetdir:"TestResults/coverage-html" \
             -reporttypes:"Html;HtmlSummary"
@@ -78,11 +99,20 @@ jobs:
             -targetdir:TestResults/coverage-html \
             -reporttypes:Html;HtmlSummary
 >>>>>>> 800dd81 (Add k6 load testing suite and documentation)
+<<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> cf4208d (ci: format ReportGenerator installation and update commands for clarity)
 =======
             -reports:"TestResults/**/coverage.cobertura.xml" \
             -targetdir:"TestResults/coverage-html" \
             -reporttypes:"Html;HtmlSummary"
 >>>>>>> 348a276 (ci: format ReportGenerator installation and update commands for clarity)
+<<<<<<< HEAD
+=======
+>>>>>>> 4f764d7 (Add k6 load testing suite and documentation)
+=======
+>>>>>>> cf4208d (ci: format ReportGenerator installation and update commands for clarity)
 
 
       - name: Upload test results and coverage
