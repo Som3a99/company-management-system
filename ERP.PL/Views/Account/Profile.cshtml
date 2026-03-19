@@ -1,6 +1,22 @@
 ﻿@model UserProfileViewModel
 @{
     ViewData["Title"] = "My Profile";
+
+    string FormatRole(string? role) => role switch
+    {
+        "DepartmentManager" => "Department Manager",
+        "ProjectManager" => "Project Manager",
+        "ITAdmin" => "IT Admin",
+        _ => role ?? "N/A"
+    };
+
+    string GetRoleBadgeClass(string? role) => role switch
+    {
+        "CEO" => "badge-soft-danger",
+        "DepartmentManager" => "badge-soft-warning",
+        "ProjectManager" => "badge-soft-info",
+        _ => "badge-soft-neutral"
+    };
 }
 
 <div class="container py-4 account-readable">
@@ -28,7 +44,7 @@
                     </h5>
                     <p class="mb-2" style="color: var(--text-muted); font-size: 0.875rem;">@Model.Position</p>
                     <span class="badge" style="background: var(--accent); color: white; font-weight: 500; padding: 0.375em 0.75em;">
-                        @Model.PrimaryRole
+                        @FormatRole(Model.PrimaryRole)
                     </span>
 
                     <hr style="border-color: var(--border-color); margin: 1.25rem 0;" />
@@ -81,8 +97,21 @@
                             <input class="form-control" value="@Model.AccountStatus" readonly />
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label profile-label">Primary Role</label>
-                            <input class="form-control" value="@Model.PrimaryRole" readonly />
+                            <label class="form-label profile-label">Assigned Roles</label>
+                            <div class="d-flex flex-wrap gap-1 mt-1">
+                                @if (Model.Roles != null && Model.Roles.Any())
+                                {
+                                    @foreach (var role in Model.Roles)
+                                    {
+                                        <span class="badge @GetRoleBadgeClass(role)">@FormatRole(role)</span>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="text-muted">N/A</span>
+                                }
+                            </div>
+                            <small style="color: var(--text-subtle); font-size: 0.8125rem;">Primary: @FormatRole(Model.PrimaryRole)</small>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label profile-label">Created At</label>

@@ -918,7 +918,7 @@ namespace ERP.PL.Controllers
                 AccountCreatedAt = user.CreatedAt,
                 AccountStatus = user.IsActive ? "Active" : "Disabled",
                 Roles = userRoles.ToList(),
-                PrimaryRole = userRoles.FirstOrDefault() ?? employeeRoleFromClaim ?? "Employee",
+                PrimaryRole = ResolvePrimaryRole(userRoles, employeeRoleFromClaim),
                 EmployeeId = employee?.Id,
                 FirstName = employee?.FirstName,
                 LastName = employee?.LastName,
@@ -928,6 +928,26 @@ namespace ERP.PL.Controllers
                 HireDate = employee?.HireDate,
                 ImageUrl = employee?.ImageUrl ?? "/uploads/images/avatar-user.png"
             };
+        }
+
+        private static string ResolvePrimaryRole(IList<string> roles, string? fallbackRole)
+        {
+            if (roles != null && roles.Count > 0)
+            {
+                string[] priority = { "CEO", "ITAdmin", "DepartmentManager", "ProjectManager", "Employee" };
+
+                foreach (var preferredRole in priority)
+                {
+                    if (roles.Any(role => string.Equals(role, preferredRole, StringComparison.OrdinalIgnoreCase)))
+                    {
+                        return preferredRole;
+                    }
+                }
+
+                return roles.First();
+            }
+
+            return !string.IsNullOrWhiteSpace(fallbackRole) ? fallbackRole : "Employee";
         }
 
         private async Task<IList<string>> GetUserIdsByRoleAsync(string roleName)

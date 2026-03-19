@@ -27,6 +27,8 @@ namespace ERP.PL.Controllers
         private readonly IAuditService _auditService;
         private readonly IRoleManagementService _roleManagementService;
         private readonly ILogger<UserManagementController> _logger;
+        private readonly SignInManager<ApplicationUser> _signInManager;
+        private readonly ICacheService _cacheService;
 
         public UserManagementController(
             IUnitOfWork unitOfWork,
@@ -34,7 +36,9 @@ namespace ERP.PL.Controllers
             IMapper mapper,
             IAuditService auditService,
             IRoleManagementService roleManagementService,
-            ILogger<UserManagementController> logger)
+            ILogger<UserManagementController> logger,
+            SignInManager<ApplicationUser> signInManager,
+            ICacheService cacheService)
         {
             _unitOfWork = unitOfWork;
             _userManager = userManager;
@@ -42,6 +46,8 @@ namespace ERP.PL.Controllers
             _auditService = auditService;
             _roleManagementService = roleManagementService;
             _logger = logger;
+            _signInManager = signInManager;
+            _cacheService = cacheService;
         }
 
         #region Index - All User Accounts
@@ -457,6 +463,11 @@ namespace ERP.PL.Controllers
             if (user == null) return NotFound();
 
             var currentRoles = await _userManager.GetRolesAsync(user);
+            var selectedRoles = (vm.SelectedRoles ?? new List<string>())
+                .Where(role => !string.IsNullOrWhiteSpace(role))
+                .Select(role => role.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
 
             // CEO protection
             if (currentRoles.Contains("CEO"))
@@ -466,30 +477,89 @@ namespace ERP.PL.Controllers
             }
 
             // ITAdmin cannot assign CEO role
-            if (vm.SelectedRoles.Contains("CEO") && !User.IsInRole("CEO"))
+            if (selectedRoles.Contains("CEO", StringComparer.OrdinalIgnoreCase) && !User.IsInRole("CEO"))
             {
                 TempData["ErrorMessage"] = "Only a CEO can assign the CEO role.";
                 return RedirectToAction(nameof(ChangeRole), new { userId = vm.UserId });
             }
 
             // Ensure at least one role
-            if (vm.SelectedRoles == null || vm.SelectedRoles.Count == 0)
+            if (selectedRoles.Count == 0)
             {
                 TempData["ErrorMessage"] = "At least one role must be selected.";
+                return RedirectToAction(nameof(ChangeRole), new { userId = vm.UserId });
+            }
+
+            var allowedRoles = GetAvailableRoles()
+                .Select(role => role.Value)
+                .Where(role => !string.IsNullOrWhiteSpace(role))
+                .Select(role => role!)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            var invalidRoles = selectedRoles
+                .Where(role => !allowedRoles.Contains(role))
+                .ToList();
+
+            if (invalidRoles.Count > 0)
+            {
+                TempData["ErrorMessage"] = $"Invalid role selection: {string.Join(", ", invalidRoles)}.";
                 return RedirectToAction(nameof(ChangeRole), new { userId = vm.UserId });
             }
 
             try
             {
                 // Remove roles that are no longer selected
-                var rolesToRemove = currentRoles.Except(vm.SelectedRoles).ToList();
-                if (rolesToRemove.Any())
-                    await _userManager.RemoveFromRolesAsync(user, rolesToRemove);
+                var rolesToRemove = currentRoles
+                    .Where(role => !selectedRoles.Contains(role, StringComparer.OrdinalIgnoreCase))
+                    .ToList();
+
+                foreach (var role in rolesToRemove)
+                {
+                    var removeResult = await _userManager.RemoveFromRoleAsync(user, role);
+                    if (!removeResult.Succeeded)
+                    {
+                        var errors = string.Join(", ", removeResult.Errors.Select(e => e.Description));
+                        _logger.LogWarning("Failed removing role {Role} for {Email}: {Errors}", role, user.Email, errors);
+                        TempData["ErrorMessage"] = $"Failed removing role '{role}': {errors}";
+                        return RedirectToAction(nameof(ChangeRole), new { userId = vm.UserId });
+                    }
+                }
 
                 // Add newly selected roles
-                var rolesToAdd = vm.SelectedRoles.Except(currentRoles).ToList();
-                if (rolesToAdd.Any())
-                    await _userManager.AddToRolesAsync(user, rolesToAdd);
+                var rolesToAdd = selectedRoles
+                    .Where(role => !currentRoles.Contains(role, StringComparer.OrdinalIgnoreCase))
+                    .ToList();
+
+                foreach (var role in rolesToAdd)
+                {
+                    var addResult = await _userManager.AddToRoleAsync(user, role);
+                    if (!addResult.Succeeded)
+                    {
+                        var errors = string.Join(", ", addResult.Errors.Select(e => e.Description));
+                        _logger.LogWarning("Failed adding role {Role} for {Email}: {Errors}", role, user.Email, errors);
+                        TempData["ErrorMessage"] = $"Failed adding role '{role}': {errors}";
+                        return RedirectToAction(nameof(ChangeRole), new { userId = vm.UserId });
+                    }
+                }
+
+                // Invalidate role/claims caches and force security stamp refresh so stale cookies are replaced.
+                await _cacheService.RemoveAsync($"{CacheKeys.UserClaimsPrefix}{user.Id}:claims");
+
+                var securityStampResult = await _userManager.UpdateSecurityStampAsync(user);
+                if (!securityStampResult.Succeeded)
+                {
+                    _logger.LogWarning("Security stamp update failed for {Email}: {Errors}",
+                        user.Email,
+                        string.Join(", ", securityStampResult.Errors.Select(e => e.Description)));
+                }
+
+                var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                if (string.Equals(currentUserId, user.Id, StringComparison.Ordinal))
+                {
+                    await _signInManager.RefreshSignInAsync(user);
+                }
+
+                var updatedRoles = await _userManager.GetRolesAsync(user);
 
                 await _auditService.LogAsync(
                     User.FindFirstValue(ClaimTypes.NameIdentifier)!,
@@ -497,12 +567,19 @@ namespace ERP.PL.Controllers
                     "CHANGE_USER_ROLE",
                     "ApplicationUser",
                     user.EmployeeId,
-                    details: $"User: {user.Email} — Roles changed from [{string.Join(", ", currentRoles)}] to [{string.Join(", ", vm.SelectedRoles)}]");
+                    details: $"User: {user.Email} — Roles changed from [{string.Join(", ", currentRoles)}] to [{string.Join(", ", updatedRoles)}]");
 
                 _logger.LogInformation("Roles changed for {Email} from [{Old}] to [{New}] by {Admin}",
-                    user.Email, string.Join(", ", currentRoles), string.Join(", ", vm.SelectedRoles), User.Identity!.Name);
+                    user.Email,
+                    string.Join(", ", currentRoles),
+                    string.Join(", ", updatedRoles),
+                    User.Identity!.Name);
 
-                TempData["SuccessMessage"] = $"Roles updated for {user.Email}.";
+                _logger.LogInformation("Role update verification for {Email} (DB roles): [{Roles}]",
+                    user.Email,
+                    string.Join(", ", updatedRoles));
+
+                TempData["SuccessMessage"] = $"Roles updated for {user.Email}: {string.Join(", ", updatedRoles)}.";
                 return RedirectToAction(nameof(Index));
             }
             catch (Exception ex)

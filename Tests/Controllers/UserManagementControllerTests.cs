@@ -6,6 +6,7 @@ using ERP.PL.Controllers;
 using ERP.PL.Services;
 using ERP.PL.ViewModels.UserManagement;
 using FluentAssertions;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -25,6 +26,8 @@ public class UserManagementControllerTests
     private readonly Mock<IAuditService> _audit = new();
     private readonly Mock<IRoleManagementService> _roles = new();
     private readonly Mock<ILogger<UserManagementController>> _logger = new();
+    private readonly Mock<SignInManager<ApplicationUser>> _signInManager;
+    private readonly Mock<ICacheService> _cache = new();
     private readonly UserManagementController _controller;
 
     public UserManagementControllerTests()
@@ -41,9 +44,21 @@ public class UserManagementControllerTests
             new Mock<IServiceProvider>().Object,
             new Mock<ILogger<UserManager<ApplicationUser>>>().Object);
 
+        var contextAccessor = new Mock<IHttpContextAccessor>();
+        var claimsFactory = new Mock<IUserClaimsPrincipalFactory<ApplicationUser>>();
+        _signInManager = new Mock<SignInManager<ApplicationUser>>(
+            _userManager.Object,
+            contextAccessor.Object,
+            claimsFactory.Object,
+            new Mock<IOptions<IdentityOptions>>().Object,
+            new Mock<ILogger<SignInManager<ApplicationUser>>>().Object,
+            new Mock<IAuthenticationSchemeProvider>().Object,
+            new Mock<IUserConfirmation<ApplicationUser>>().Object);
+
         _controller = new UserManagementController(
             _uow.Object, _userManager.Object, _mapper.Object,
-            _audit.Object, _roles.Object, _logger.Object);
+            _audit.Object, _roles.Object, _logger.Object,
+            _signInManager.Object, _cache.Object);
 
         var user = new ClaimsPrincipal(new ClaimsIdentity(new[]
         {
@@ -262,11 +277,15 @@ public class UserManagementControllerTests
     {
         var appUser = new ApplicationUser { Id = "u1", Email = "test@test.com" };
         _userManager.Setup(m => m.FindByIdAsync("u1")).ReturnsAsync(appUser);
-        _userManager.Setup(m => m.GetRolesAsync(appUser)).ReturnsAsync(new List<string> { "Employee" });
-        _userManager.Setup(m => m.RemoveFromRolesAsync(appUser, It.IsAny<IEnumerable<string>>()))
+        _userManager.SetupSequence(m => m.GetRolesAsync(appUser))
+            .ReturnsAsync(new List<string> { "Employee" })
+            .ReturnsAsync(new List<string> { "Employee", "ProjectManager" });
+        _userManager.Setup(m => m.AddToRoleAsync(appUser, It.IsAny<string>()))
             .ReturnsAsync(IdentityResult.Success);
-        _userManager.Setup(m => m.AddToRolesAsync(appUser, It.IsAny<IEnumerable<string>>()))
+        _userManager.Setup(m => m.UpdateSecurityStampAsync(appUser))
             .ReturnsAsync(IdentityResult.Success);
+        _cache.Setup(c => c.RemoveAsync($"{CacheKeys.UserClaimsPrefix}u1:claims"))
+            .Returns(Task.CompletedTask);
 
         var vm = new ChangeRoleViewModel
         {
@@ -278,6 +297,38 @@ public class UserManagementControllerTests
 
         result.Should().BeOfType<RedirectToActionResult>()
             .Which.ActionName.Should().Be("Index");
+    }
+
+    [Fact]
+    public async Task ChangeRole_Post_EmployeeToDepartmentManager_UpdatesRolesAndInvalidatesClaims()
+    {
+        var appUser = new ApplicationUser { Id = "u1", Email = "test@test.com" };
+        _userManager.Setup(m => m.FindByIdAsync("u1")).ReturnsAsync(appUser);
+        _userManager.SetupSequence(m => m.GetRolesAsync(appUser))
+            .ReturnsAsync(new List<string> { "Employee" })
+            .ReturnsAsync(new List<string> { "DepartmentManager" });
+        _userManager.Setup(m => m.RemoveFromRoleAsync(appUser, "Employee"))
+            .ReturnsAsync(IdentityResult.Success);
+        _userManager.Setup(m => m.AddToRoleAsync(appUser, "DepartmentManager"))
+            .ReturnsAsync(IdentityResult.Success);
+        _userManager.Setup(m => m.UpdateSecurityStampAsync(appUser))
+            .ReturnsAsync(IdentityResult.Success);
+        _cache.Setup(c => c.RemoveAsync($"{CacheKeys.UserClaimsPrefix}u1:claims"))
+            .Returns(Task.CompletedTask);
+
+        var vm = new ChangeRoleViewModel
+        {
+            UserId = "u1",
+            SelectedRoles = new List<string> { "DepartmentManager" }
+        };
+
+        var result = await _controller.ChangeRole(vm);
+
+        result.Should().BeOfType<RedirectToActionResult>()
+            .Which.ActionName.Should().Be("Index");
+        _userManager.Verify(m => m.RemoveFromRoleAsync(appUser, "Employee"), Times.Once);
+        _userManager.Verify(m => m.AddToRoleAsync(appUser, "DepartmentManager"), Times.Once);
+        _cache.Verify(c => c.RemoveAsync($"{CacheKeys.UserClaimsPrefix}u1:claims"), Times.Once);
     }
 
     [Fact]

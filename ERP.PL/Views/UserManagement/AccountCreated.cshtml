@@ -59,10 +59,11 @@
                                            style="font-family: 'Courier New', monospace;">
                                     <button class="btn btn-outline-danger"
                                             type="button"
-                                            onclick="copyPassword()">
+                                            onclick="copyPassword(this)">
                                         <i class="fas fa-copy me-1"></i> Copy
                                     </button>
                                 </div>
+                                <div id="copyFeedback" class="small mt-2 d-none" role="status" aria-live="polite"></div>
 
                                 <div class="form-check mb-3">
                                     <input class="form-check-input"
@@ -125,16 +126,34 @@
                                     <th style="background-color: var(--bg-tertiary);">Assigned Roles:</th>
                                     <td>
                                         <div class="d-flex flex-wrap gap-1">
-                                            <span class="badge badge-soft-neutral">Employee</span>
-                                            @if (Model.IsDepartmentManager)
+                                            @if (Model.AssignedRoles != null && Model.AssignedRoles.Any())
                                             {
-                                                <span class="badge badge-soft-warning">Department Manager</span>
+                                                @foreach (var role in Model.AssignedRoles)
+                                                {
+                                                    var badgeClass = role switch
+                                                    {
+                                                        "CEO" => "badge-soft-danger",
+                                                        "ITAdmin" => "badge-soft-neutral",
+                                                        "DepartmentManager" => "badge-soft-warning",
+                                                        "ProjectManager" => "badge-soft-info",
+                                                        _ => "badge-soft-neutral"
+                                                    };
+
+                                                    var displayRole = role switch
+                                                    {
+                                                        "DepartmentManager" => "Department Manager",
+                                                        "ProjectManager" => "Project Manager",
+                                                        "ITAdmin" => "IT Admin",
+                                                        _ => role
+                                                    };
+
+                                                    <span class="badge @badgeClass">@displayRole</span>
+                                                }
                                             }
-                                            @if (Model.IsProjectManager)
+                                            else
                                             {
-                                                <span class="badge badge-soft-info">Project Manager</span>
+                                                <span class="text-muted">No roles assigned</span>
                                             }
-                                            <!-- Add other roles if they were selected -->
                                         </div>
                                     </td>
                                 </tr>
@@ -241,23 +260,80 @@
 
 @section Scripts {
     <script>
-        function copyPassword() {
-            const passwordField = document.getElementById('generatedPassword');
-            navigator.clipboard.writeText(passwordField.value).then(() => {
-                const btn = event.target.closest('button');
-                const originalHTML = btn.innerHTML;
-                btn.innerHTML = '<i class="fas fa-check me-1"></i> Copied!';
-                btn.classList.remove('btn-outline-danger');
-                btn.classList.add('btn-success');
-                btn.disabled = true;
+        function showCopyFeedback(message, isSuccess) {
+            const feedback = document.getElementById('copyFeedback');
+            if (!feedback) {
+                return;
+            }
 
-                setTimeout(() => {
-                    btn.innerHTML = originalHTML;
-                    btn.classList.remove('btn-success');
-                    btn.classList.add('btn-outline-danger');
-                    btn.disabled = false;
-                }, 2000);
-            });
+            feedback.textContent = message;
+            feedback.classList.remove('d-none', 'text-success', 'text-danger');
+            feedback.classList.add(isSuccess ? 'text-success' : 'text-danger');
+        }
+
+        function resetCopyButton(button, originalHTML) {
+            button.innerHTML = originalHTML;
+            button.classList.remove('btn-success', 'btn-danger');
+            button.classList.add('btn-outline-danger');
+            button.disabled = false;
+        }
+
+        function fallbackCopyText(text) {
+            const tempTextArea = document.createElement('textarea');
+            tempTextArea.value = text;
+            tempTextArea.setAttribute('readonly', 'readonly');
+            tempTextArea.style.position = 'absolute';
+            tempTextArea.style.left = '-9999px';
+
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            tempTextArea.setSelectionRange(0, tempTextArea.value.length);
+
+            const copied = document.execCommand('copy');
+            document.body.removeChild(tempTextArea);
+
+            return copied;
+        }
+
+        async function copyPassword(button) {
+            const passwordField = document.getElementById('generatedPassword');
+            if (!passwordField || !button) {
+                return;
+            }
+
+            const originalHTML = button.innerHTML;
+            button.disabled = true;
+
+            let copied = false;
+
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                try {
+                    await navigator.clipboard.writeText(passwordField.value);
+                    copied = true;
+                } catch (clipboardError) {
+                    console.warn('navigator.clipboard.writeText failed; trying fallback copy.', clipboardError);
+                }
+            }
+
+            if (!copied) {
+                copied = fallbackCopyText(passwordField.value);
+            }
+
+            if (copied) {
+                button.innerHTML = '<i class="fas fa-check me-1"></i> Copied!';
+                button.classList.remove('btn-outline-danger');
+                button.classList.add('btn-success');
+                showCopyFeedback('Copied to clipboard successfully.', true);
+            } else {
+                button.innerHTML = '<i class="fas fa-times me-1"></i> Copy failed';
+                button.classList.remove('btn-outline-danger');
+                button.classList.add('btn-danger');
+                showCopyFeedback('Unable to copy automatically. Please copy the password manually.', false);
+            }
+
+            setTimeout(() => {
+                resetCopyButton(button, originalHTML);
+            }, 2500);
         }
 
         function toggleContinue() {
