@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.25" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.16" />
     <ProjectReference Include="..\ERP.BLL\ERP.BLL.csproj" />
   </ItemGroup>
 
